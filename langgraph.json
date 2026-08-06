@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "doc_analysis": "./app/graph/factory.py:graph"
+  },
+  "env": ".env"
+}
