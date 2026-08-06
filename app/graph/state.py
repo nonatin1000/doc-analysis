@@ -13,6 +13,7 @@ class GraphState(TypedDict, total=False):
 
     # Document processing (base64 para multimodal)
     document_base64: NotRequired[str]
+    document_filename: NotRequired[str]
 
     # Error handling
     error: NotRequired[str]

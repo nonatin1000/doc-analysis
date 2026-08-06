@@ -21,6 +21,15 @@ PROVIDER_ROUTING = {
     },
 }
 
+# OpenRouter parseia PDF quando o provider não aceita file nativo.
+# Evita o erro de image_url com MIME application/pdf.
+PDF_FILE_PARSER_PLUGIN = {
+    "id": "file-parser",
+    "pdf": {
+        "engine": "pdf-text",
+    },
+}
+
 
 @dataclass(frozen=True, slots=True)
 class LLMResponse:
@@ -44,6 +53,7 @@ class OpenRouterService:
             extra_body={
                 "models": settings.models,
                 "provider": PROVIDER_ROUTING,
+                "plugins": [PDF_FILE_PARSER_PLUGIN],
             },
         )
 
@@ -52,12 +62,17 @@ class OpenRouterService:
         system_prompt: str,
         user_prompt: str,
         document_base64: str,
+        filename: str = "document.pdf",
     ) -> LLMResponse:
         try:
             response = self._llm_client.invoke(
                 [
                     SystemMessage(content=system_prompt),
-                    self._build_multimodal_message(user_prompt, document_base64),
+                    self._build_multimodal_message(
+                        user_prompt,
+                        document_base64,
+                        filename=filename,
+                    ),
                 ]
             )
             return LLMResponse(
@@ -74,14 +89,14 @@ class OpenRouterService:
         document_base64: str,
         filename: str = "document.pdf",
     ) -> HumanMessage:
-        # OpenRouter exige type "file" para PDF; "image_url" só aceita MIME de imagem.
+        # OpenRouter: PDF usa type "file" (não image_url — só MIME de imagem).
         return HumanMessage(
             content=[
                 {"type": "text", "text": user_prompt},
                 {
                     "type": "file",
                     "file": {
-                        "filename": filename,
+                        "filename": filename or "document.pdf",
                         "file_data": (
                             f"data:{PDF_CONTENT_TYPE};base64,{document_base64}"
                         ),

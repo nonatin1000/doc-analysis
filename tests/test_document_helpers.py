@@ -109,3 +109,25 @@ def test_document_service_rejects_non_pdf():
                 FakeUpload(b"hello", content_type="text/plain", filename="notes.txt")
             )  # type: ignore[arg-type]
         )
+
+
+def test_openrouter_builds_file_content_part_for_pdf():
+    from app.core.constants import PDF_CONTENT_TYPE
+    from app.services.open_router_service import OpenRouterService
+
+    service = OpenRouterService.__new__(OpenRouterService)
+    message = service._build_multimodal_message(
+        "What is this?",
+        "abc123",
+        filename="comprovante.pdf",
+    )
+
+    assert isinstance(message.content, list)
+    assert message.content[0] == {"type": "text", "text": "What is this?"}
+    assert message.content[1]["type"] == "file"
+    assert message.content[1]["file"]["filename"] == "comprovante.pdf"
+    assert message.content[1]["file"]["file_data"] == (
+        f"data:{PDF_CONTENT_TYPE};base64,abc123"
+    )
+    assert "image_url" not in message.content[1]
+

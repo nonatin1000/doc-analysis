@@ -5,6 +5,7 @@ import logging
 from langchain_core.messages import AIMessage
 
 from app.core.constants import DOCUMENT_QA_SYSTEM_PROMPT
+from app.core.exceptions import MultimodalGenerationError
 from app.graph.message_extractor import MessageExtractor
 from app.graph.state import GraphState
 from app.services.open_router_service import OpenRouterService
@@ -37,11 +38,12 @@ class AnswerGenerationNode:
                 DOCUMENT_QA_SYSTEM_PROMPT,
                 user_prompt,
                 document_base64,
+                filename=state.get("document_filename") or "document.pdf",
             )
             logger.info("Multimodal response from model=%s", response.model)
             return {"messages": [AIMessage(content=response.content)]}
+        except MultimodalGenerationError:
+            raise
         except Exception as error:
             logger.exception("AnswerGenerationNode failed")
-            return {
-                "messages": [AIMessage(content=f"Failed to generate answer: {error}")],
-            }
+            raise MultimodalGenerationError(str(error)) from error

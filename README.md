@@ -34,7 +34,8 @@ app/
 poetry install
 cp .env.example .env
 # Defina OPENROUTER_API_KEY
-# OPENROUTER_MODEL precisa ter suporte a vision/PDF
+# PDF é enviado como content type "file" (OpenRouter file-parser).
+# Qualquer modelo funciona; o plugin extrai texto do PDF.
 ```
 
 PDF de exemplo: `docs/a-comprehensive-overview-of-large-language-models.pdf`

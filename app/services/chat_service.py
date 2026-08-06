@@ -42,6 +42,7 @@ class ChatService:
                 {
                     "messages": [HumanMessage(content=question)],
                     "document_base64": document_base64,
+                    "document_filename": filename,
                 }
             )
         except MultimodalGenerationError:
