@@ -72,14 +72,19 @@ class OpenRouterService:
         self,
         user_prompt: str,
         document_base64: str,
+        filename: str = "document.pdf",
     ) -> HumanMessage:
+        # OpenRouter exige type "file" para PDF; "image_url" só aceita MIME de imagem.
         return HumanMessage(
             content=[
                 {"type": "text", "text": user_prompt},
                 {
-                    "type": "image_url",
-                    "image_url": {
-                        "url": (f"data:{PDF_CONTENT_TYPE};base64,{document_base64}"),
+                    "type": "file",
+                    "file": {
+                        "filename": filename,
+                        "file_data": (
+                            f"data:{PDF_CONTENT_TYPE};base64,{document_base64}"
+                        ),
                     },
                 },
             ]
